@@ -19,6 +19,50 @@
     <link rel="icon" type="image/png" href="images/aisee-logo.png">
     <link rel="stylesheet" href="CSS/Style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .date-item.is-active {
+            background-color: #f0fdf4;
+            border: 1px solid rgba(22, 163, 74, 0.35);
+            border-left: 4px solid #16a34a;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        }
+        .date-item.is-active .date-value {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(22, 163, 74, 0.08);
+            color: #15803d;
+            border: 1px solid rgba(22, 163, 74, 0.3);
+            font-size: 0.65rem;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #16a34a;
+            display: inline-block;
+            animation: live-blink 1.4s ease-in-out infinite;
+        }
+        @keyframes live-blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.2;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -50,23 +94,23 @@
 
     <section class="section container">
         <div class="dates-list">
-            <div class="date-item" style="background-color: #fff1f2; border-left-color: #ef4444;">
+            <div class="date-item">
                 <span class="date-label">Paper Submission Deadline &nbsp;<span style="background: #ef4444; color: white; font-size: 0.62rem; padding: 2px 8px; border-radius: 20px; font-weight: 700; letter-spacing: 0.5px; vertical-align: middle;">HARD DEADLINE</span></span>
-                <span class="date-value"><del style="opacity: 0.35; font-size: 0.8em; font-weight: 400; margin-right: 6px;">Oct 12, 2026</del><span style="color: #b91c1c; font-weight: 600;">Tuesday, Oct 20, 2026</span></span>
+                <span class="date-value"><del style="opacity: 0.35; font-size: 0.8em; font-weight: 400; margin-right: 6px;">Oct 12, 2026</del><span>Tuesday, Oct 20, 2026</span></span>
             </div>
             <div class="date-item">
                 <span class="date-label">Notification of Acceptance</span>
                 <span class="date-value">Sunday, Dec 06, 2026</span>
             </div>
-            <div class="date-item">
-                <span class="date-label">Registration Deadline</span>
+            <div class="date-item is-active" data-deadline="2026-12-27">
+                <span class="date-label">Registration Deadline <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>Live</span></span>
                 <span class="date-value">Sunday, Dec 27, 2026</span>
             </div>
-            <div class="date-item">
-                <span class="date-label">CRC Submission Deadline</span>
+            <div class="date-item is-active" data-deadline="2026-12-27">
+                <span class="date-label">CRC Submission Deadline <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>Live</span></span>
                 <span class="date-value">Sunday, Dec 27, 2026</span>
             </div>
-            <div class="date-item">
+            <div class="date-item" data-deadline="2027-01-23">
                 <span class="date-label">Conference Dates</span>
                 <span class="date-value">Jan 22-23, 2027 (Friday and Saturday) </span>
             </div>
@@ -142,6 +186,46 @@
     </footer>
 
     <script src="JS/main.js"></script>
+    <script>
+        (function () {
+            const now = new Date();
+            const items = Array.from(document.querySelectorAll('.date-item[data-deadline]'));
+            if (!items.length) return;
+
+            // Find the earliest upcoming deadline date
+            let nextDeadlineStr = null;
+            for (const item of items) {
+                const dStr = item.getAttribute('data-deadline');
+                const endOfDay = new Date(dStr + 'T23:59:59');
+                if (now <= endOfDay) {
+                    if (!nextDeadlineStr || dStr < nextDeadlineStr) {
+                        nextDeadlineStr = dStr;
+                    }
+                }
+            }
+
+            items.forEach((item) => {
+                const dStr = item.getAttribute('data-deadline');
+                const label = item.querySelector('.date-label');
+                const existingBadge = label ? label.querySelector('.live-badge') : null;
+
+                if (nextDeadlineStr && dStr === nextDeadlineStr) {
+                    item.classList.add('is-active');
+                    if (label && !existingBadge) {
+                        const badge = document.createElement('span');
+                        badge.className = 'live-badge';
+                        badge.innerHTML = '<span class="live-dot" aria-hidden="true"></span>Live';
+                        label.appendChild(badge);
+                    }
+                } else {
+                    item.classList.remove('is-active');
+                    if (existingBadge) {
+                        existingBadge.remove();
+                    }
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>

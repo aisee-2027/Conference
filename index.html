@@ -128,7 +128,7 @@
         }
 
         .hero-logo-bar img {
-            height: 52px;
+            height: 82px;
             /* vary to change logo size */
             width: auto;
             object-fit: contain;
@@ -341,16 +341,20 @@
             }
 
             .hero-logo-bar {
-                padding: 8px 14px;
+                display: grid;
+                grid-template-columns: repeat(2, auto);
+                justify-items: center;
+                padding: 10px 16px;
+                gap: 10px 14px;
             }
 
             .hero-logo-bar img {
-                height: 38px;
+                height: 42px;
+                max-width: 100%;
             }
 
             .hero-logo-sep {
-                margin: 0 10px;
-                height: 26px;
+                display: none;
             }
 
             .cd-block {
